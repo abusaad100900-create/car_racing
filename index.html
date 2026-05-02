@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>⚡ Neon Racer | Pro Racing Game</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: linear-gradient(135deg, #0a0f1e 0%, #020408 100%);
+    font-family: 'Orbitron', monospace;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    margin: 0;
+  }
+
+  .game-container {
+    background: rgba(5, 10, 20, 0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 48px;
+    padding: 20px 25px 30px;
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+  }
+
+  h3 {
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #ffd89b, #c7e9fb, #00f2fe);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+    margin-bottom: 8px;
+    font-size: 1.6rem;
+  }
+
+  .score-panel {
+    display: flex;
+    justify-content: space-between;
+    background: #0a0f18dd;
+    backdrop-filter: blur(12px);
+    padding: 8px 20px;
+    border-radius: 60px;
+    margin-bottom: 18px;
+    border: 1px solid #2affee66;
+    font-weight: bold;
+  }
+
+  #score, #highScoreDisplay {
+    background: #000000cc;
+    padding: 4px 20px;
+    border-radius: 32px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0ff;
+    letter-spacing: 2px;
+    font-family: monospace;
+  }
+
+  #gameArea {
+    position: relative;
+    margin: 0 auto;
+    width: 340px;
+    height: 560px;
+    background: linear-gradient(180deg, #1a2a35 0%, #0a121c 100%);
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(0, 255, 255, 0.5), inset 0 0 30px rgba(0, 255, 255, 0.15);
+  }
+
+  /* Road lines with glow */
+  .line {
+    position: absolute;
+    width: 8px;
+    height: 70px;
+    background: linear-gradient(180deg, #fff, #0ff);
+    left: 166px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px #0ff, 0 0 5px #0af;
+    opacity: 0.9;
+  }
+
+  /* Player Car - bright red sports car with glow */
+  .car {
+    position: absolute;
+    width: 58px;
+    height: 90px;
+    bottom: 15px;
+    background: linear-gradient(135deg, #ff3333, #cc0000);
+    border-radius: 12px 12px 8px 8px;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.8), inset 0 1px 4px rgba(255,255,255,0.5);
+    transition: left 0.03s linear;
+    z-index: 10;
+  }
+  
+  /* Car details - windows */
+  .car::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 8px;
+    width: 42px;
+    height: 28px;
+    background: #1a1a2e;
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: inset 0 0 6px #0ff;
+  }
+  
+  /* Headlights */
+  .car::after {
+    content: "";
+    position: absolute;
+    bottom: 8px;
+    left: 6px;
+    width: 12px;
+    height: 12px;
+    background: #ffffaa;
+    border-radius: 50%;
+    box-shadow: 0 0 8px yellow, 12px 0 0 #ffffaa, 12px 0 8px yellow;
+  }
+
+  /* Enemy Car - dark with red glow */
+  .enemy {
+    position: absolute;
+    width: 58px;
+    height: 90px;
+    background: linear-gradient(145deg, #2a2a3a, #1a1a2a);
+    border-radius: 12px 12px 8px 8px;
+    box-shadow: 0 0 18px rgba(255, 0, 100, 0.7), inset 0 1px 3px rgba(255,255,255,0.2);
+    transition: top 0.02s linear;
+    z-index: 5;
+  }
+  
+  .enemy::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 8px;
+    width: 42px;
+    height: 28px;
+    background: #0a0a15;
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: inset 0 0 6px #ff3366;
+  }
+  
+  .enemy::after {
+    content: "";
+    position: absolute;
+    bottom: 8px;
+    left: 6px;
+    width: 12px;
+    height: 12px;
+    background: #ff4444;
+    border-radius: 50%;
+    box-shadow: 0 0 8px red, 12px 0 0 #ff4444;
+  }
+
+  /* Boost flare effect */
+  .boost-flare {
+    position: absolute;
+    bottom: 0;
+    width: 24px;
+    height: 35px;
+    background: radial-gradient(circle, #ffaa33, #ff5500);
+    filter: blur(8px);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: boostAnim 0.3s ease-out forwards;
+  }
+  
+  @keyframes boostAnim {
+    0% { opacity: 0; width: 20px; height: 30px; }
+    50% { opacity: 1; width: 40px; height: 50px; }
+    100% { opacity: 0; width: 15px; height: 20px; }
+  }
+
+  #gameOver {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #000000dd;
+    backdrop-filter: blur(16px);
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #ff3366;
+    text-shadow: 0 0 15px red;
+    padding: 18px 30px;
+    border-radius: 60px;
+    white-space: nowrap;
+    border: 2px solid #ff3366;
+    box-shadow: 0 0 40px rgba(255, 51, 102, 0.7);
+    letter-spacing: 3px;
+    z-index: 20;
+    font-family: 'Orbitron', monospace;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  .ctrl-btn {
+    background: linear-gradient(145deg, #1e2a3a, #0a0f18);
+    border: none;
+    font-size: 1.6rem;
+    padding: 10px 28px;
+    border-radius: 60px;
+    color: #0ff;
+    font-weight: bold;
+    box-shadow: 0 6px 0 #002244;
+    transition: 0.05s linear;
+    font-family: 'Orbitron', monospace;
+  }
+
+  .ctrl-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #002244;
+  }
+
+  .start-btn {
+    background: linear-gradient(95deg, #00d4aa, #0066ff);
+    border: none;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 10px 32px;
+    border-radius: 60px;
+    color: white;
+    box-shadow: 0 5px 0 #003d66;
+    transition: 0.07s;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+  }
+
+  .start-btn:active {
+    transform: translateY(2px);
+  }
+
+  @media (max-width: 550px) {
+    .game-container {
+      padding: 15px;
+    }
+    #gameArea {
+      width: 320px;
+      height: 540px;
+    }
+    .line {
+      left: 156px;
+      width: 7px;
+    }
+    .car, .enemy {
+      width: 54px;
+      height: 85px;
+    }
+    .ctrl-btn {
+      font-size: 1.4rem;
+      padding: 8px 22px;
+    }
+  }
+
+  /* Road edges */
+  #gameArea::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: repeating-linear-gradient(0deg, #ffdd88, #ffdd88 20px, #ffaa33 20px, #ffaa33 40px);
+    opacity: 0.8;
+    z-index: 2;
+  }
+  #gameArea::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: repeating-linear-gradient(0deg, #ffdd88, #ffdd88 20px, #ffaa33 20px, #ffaa33 40px);
+    opacity: 0.8;
+    z-index: 2;
+  }
+
+  .speed-indicator {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: #000000bb;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #0ff;
+    font-family: monospace;
+    backdrop-filter: blur(4px);
+    z-index: 15;
+    pointer-events: none;
+    letter-spacing: 1px;
+  }
+  
+  .instruction {
+    font-size: 0.75rem;
+    color: #88aaff;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h3>⚡ NEON RACER ⚡</h3>
+  <div class="score-panel">
+    <span>🏆 SCORE</span>
+    <span id="score">0</span>
+  </div>
+  <div class="score-panel" style="margin-top: -8px;">
+    <span>💀 HIGH SCORE</span>
+    <span id="highScoreDisplay">0</span>
+  </div>
+
+  <div id="gameArea">
+    <div class="car" id="player"></div>
+    <div id="gameOver">💥 GAME OVER 💥</div>
+    <div class="speed-indicator" id="speedMeter">SPEED: 0</div>
+  </div>
+
+  <div class="d-flex justify-content-center mt-3">
+    <button class="start-btn" id="startButton">🏁 START RACE 🏁</button>
+  </div>
+
+  <!-- Mobile Controls -->
+  <div class="controls d-md-flex">
+    <button class="ctrl-btn" id="leftMobile">◀ LEFT</button>
+    <button class="ctrl-btn nitro-btn" id="nitroMobile">💨 NITRO</button>
+    <button class="ctrl-btn" id="rightMobile">RIGHT ▶</button>
+  </div>
+  <div class="text-center instruction">
+    <span>🎮 ←  →  or  [SPACE] for NITRO BOOST</span>
+  </div>
+</div>
+
+<!-- Sound Effects -->
+<audio id="crashSound" preload="auto">
+  <source src="https://www.soundjay.com/misc/sounds/car-crash-3.mp3" type="audio/mpeg">
+</audio>
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/02/02/audio_bb61ff405d.mp3?filename=racing-electro-10796.mp3" type="audio/mpeg">
+</audio>
+<audio id="engineSound" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_ae4f0ab42b.mp3?filename=engine-sound-7145.mp3" type="audio/mpeg">
+</audio>
+<audio id="nitroSound" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8e657af.mp3?filename=whoosh-6947.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(function() {
+  // Elements
+  const player = document.getElementById("player");
+  const gameArea = document.getElementById("gameArea");
+  const scoreDisplay = document.getElementById("score");
+  const highScoreSpan = document.getElementById("highScoreDisplay");
+  const gameOverDiv = document.getElementById("gameOver");
+  const speedMeter = document.getElementById("speedMeter");
+
+  // Audio
+  const crashAudio = document.getElementById("crashSound");
+  const bgAudio = document.getElementById("bgMusic");
+  const engineAudio = document.getElementById("engineSound");
+  const nitroAudio = document.getElementById("nitroSound");
+
+  // Game state
+  let playerX = 141; // center for 340px width (car 58px) -> max 282
+  let currentSpeed = 4.5;
+  let baseSpeed = 4.5;
+  let enemies = [];
+  let lines = [];
+  let score = 0;
+  let gameRunning = false;
+  let animationId = null;
+  let spawnInterval = null;
+  let maxLeft = 282; // 340 - 58
+  let minLeft = 0;
+  
+  // High score
+  let highScore = localStorage.getItem("neonRacerHighScore") ? parseInt(localStorage.getItem("neonRacerHighScore")) : 0;
+  highScoreSpan.innerText = highScore;
+
+  // Create road lines
+  function createLines() {
+    for (let i = 0; i < 6; i++) {
+      let line = document.createElement("div");
+      line.classList.add("line");
+      line.style.top = (i * 95) + "px";
+      gameArea.appendChild(line);
+      lines.push(line);
+    }
+  }
+  createLines();
+
+  // Collision detection
+  function isCollide(car1, car2) {
+    const rect1 = car1.getBoundingClientRect();
+    const rect2 = car2.getBoundingClientRect();
+    return !(rect1.bottom < rect2.top + 8 ||
+      rect1.top + 8 > rect2.bottom ||
+      rect1.right - 8 < rect2.left + 8 ||
+      rect1.left + 8 > rect2.right - 8);
+  }
+
+  function updateSpeedUI() {
+    if (speedMeter) speedMeter.innerText = `⚡ SPEED: ${Math.floor(currentSpeed * 10)}`;
+  }
+
+  function updateEngineSound() {
+    if (engineAudio && gameRunning) {
+      let rate = Math.min(1.5, Math.max(0.8, 0.85 + (currentSpeed - baseSpeed) * 0.1));
+      engineAudio.playbackRate = rate;
+    }
+  }
+
+  // Spawn enemy car
+  function spawnEnemy() {
+    if (!gameRunning) return;
+    const enemy = document.createElement("div");
+    enemy.classList.add("enemy");
+    const randomX = Math.floor(Math.random() * (maxLeft - 10 + 1)) + 5;
+    enemy.style.left = Math.min(maxLeft - 5, Math.max(3, randomX)) + "px";
+    enemy.style.top = "-100px";
+    gameArea.appendChild(enemy);
+    enemies.push(enemy);
+  }
+
+  // Game Over
+  function gameOver() {
+    if (!gameRunning) return;
+    gameRunning = false;
+    if (spawnInterval) clearInterval(spawnInterval);
+    if (animationId) cancelAnimationFrame(animationId);
+    
+    bgAudio.pause();
+    engineAudio.pause();
+    
+    const finalScore = Math.floor(score / 6);
+    if (finalScore > highScore) {
+      highScore = finalScore;
+      localStorage.setItem("neonRacerHighScore", highScore);
+      highScoreSpan.innerText = highScore;
+    }
+    
+    gameOverDiv.style.display = "block";
+    setTimeout(() => {
+      if (!gameRunning) gameOverDiv.style.display = "block";
+    }, 50);
+  }
+
+  // NITRO Boost
+  let nitroTimeout = null;
+  function activateNitro() {
+    if (!gameRunning) return;
+    
+    // Play nitro sound
+    if (nitroAudio) {
+      nitroAudio.currentTime = 0;
+      nitroAudio.volume = 0.6;
+      nitroAudio.play().catch(e => console.log);
+    }
+    
+    // Visual flare at car back
+    const flare = document.createElement("div");
+    flare.classList.add("boost-flare");
+    flare.style.left = (playerX + 17) + "px";
+    flare.style.bottom = "8px";
+    gameArea.appendChild(flare);
+    setTimeout(() => flare.remove(), 300);
+    
+    // Speed burst
+    let originalSpeed = currentSpeed;
+    currentSpeed = Math.min(16, currentSpeed + 6.8);
+    updateSpeedUI();
+    updateEngineSound();
+    
+    if (nitroTimeout) clearTimeout(nitroTimeout);
+    nitroTimeout = setTimeout(() => {
+      if (gameRunning) {
+        let dynamicBase = baseSpeed + Math.floor(Math.floor(score / 6) / 500);
+        currentSpeed = Math.min(11, Math.max(baseSpeed, dynamicBase));
+        updateSpeedUI();
+        updateEngineSound();
+      }
+    }, 1200);
+  }
+
+  // Movement
+  function moveLeft() {
+    if (!gameRunning) return;
+    playerX = Math.max(minLeft, playerX - 26);
+    player.style.left = playerX + "px";
+  }
+  
+  function moveRight() {
+    if (!gameRunning) return;
+    playerX = Math.min(maxLeft, playerX + 26);
+    player.style.left = playerX + "px";
+  }
+
+  // Start Game
+  function startGame() {
+    if (spawnInterval) clearInterval(spawnInterval);
+    if (animationId) cancelAnimationFrame(animationId);
+    if (nitroTimeout) clearTimeout(nitroTimeout);
+    
+    // Remove all enemies
+    enemies.forEach(enemy => {
+      if (enemy && enemy.remove) enemy.remove();
+    });
+    enemies = [];
+    gameOverDiv.style.display = "none";
+    
+    score = 0;
+    currentSpeed = baseSpeed;
+    // Center player
+    playerX = (gameArea.clientWidth - 58) / 2;
+    maxLeft = gameArea.clientWidth - 58;
+    playerX = Math.min(maxLeft, Math.max(minLeft, playerX));
+    player.style.left = playerX + "px";
+    scoreDisplay.innerText = "0";
+    
+    gameRunning = true;
+    
+    // Reset lines
+    lines.forEach((line, idx) => {
+      line.style.top = (idx * 95) + "px";
+    });
+    
+    // Play audio
+    try {
+      bgAudio.currentTime = 0;
+      bgAudio.volume = 0.35;
+      bgAudio.play().catch(e => console.log);
+      engineAudio.currentTime = 0;
+      engineAudio.volume = 0.3;
+      engineAudio.play().catch(e => console.log);
+    } catch(e) {}
+    
+    updateSpeedUI();
+    updateEngineSound();
+    
+    // Spawn enemies interval
+    spawnInterval = setInterval(() => {
+      if (gameRunning) spawnEnemy();
+    }, 850);
+    
+    // Game loop
+    function gameUpdate() {
+      if (!gameRunning) return;
+      
+      // Update score (each frame adds)
+      score++;
+      let displayScore = Math.floor(score / 6);
+      scoreDisplay.innerText = displayScore;
+      
+      // Difficulty scaling
+      if (displayScore > 0 && displayScore % 400 === 0 && currentSpeed < 11) {
+        currentSpeed = Math.min(11, baseSpeed + Math.floor(displayScore / 450));
+        updateSpeedUI();
+        updateEngineSound();
+      }
+      
+      // Move road lines
+      lines.forEach(line => {
+        let top = parseFloat(line.style.top);
+        top += currentSpeed;
+        if (top >= gameArea.clientHeight) top = -90;
+        line.style.top = top + "px";
+      });
+      
+      // Move enemies and check collision
+      for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+        if (!enemy) continue;
+        let top = parseFloat(enemy.style.top);
+        top += currentSpeed;
+        enemy.style.top = top + "px";
+        
+        if (top > gameArea.clientHeight + 150) {
+          enemy.remove();
+          enemies.splice(i, 1);
+          i--;
+          continue;
+        }
+        
+        if (isCollide(player, enemy)) {
+          try { crashAudio.currentTime = 0; crashAudio.play(); } catch(e) {}
+          gameOver();
+          return;
+        }
+      }
+      
+      animationId = requestAnimationFrame(gameUpdate);
+    }
+    
+    animationId = requestAnimationFrame(gameUpdate);
+  }
+
+  // Event Listeners
+  document.addEventListener("keydown", function(e) {
+    if (!gameRunning) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      moveLeft();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      moveRight();
+    } else if (e.key === " " || e.key === "Space" || e.keyCode === 32) {
+      e.preventDefault();
+      activateNitro();
+    }
+  });
+  
+  // Start button
+  document.getElementById("startButton").addEventListener("click", () => {
+    startGame();
+  });
+  
+  // Mobile buttons
+  document.getElementById("leftMobile").addEventListener("click", (e) => {
+    e.preventDefault();
+    moveLeft();
+  });
+  document.getElementById("rightMobile").addEventListener("click", (e) => {
+    e.preventDefault();
+    moveRight();
+  });
+  document.getElementById("nitroMobile").addEventListener("click", (e) => {
+    e.preventDefault();
+    activateNitro();
+  });
+  
+  // Touch events for mobile
+  const leftBtn = document.getElementById("leftMobile");
+  const rightBtn = document.getElementById("rightMobile");
+  const nitroBtn = document.getElementById("nitroMobile");
+  
+  leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveLeft(); });
+  rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveRight(); });
+  nitroBtn.addEventListener("touchstart", (e) => { e.preventDefault(); activateNitro(); });
+  
+  // Initial position
+  function initPos() {
+    let gameWidth = gameArea.clientWidth;
+    maxLeft = gameWidth - 58;
+    playerX = (gameWidth - 58) / 2;
+    player.style.left = playerX + "px";
+  }
+  initPos();
+  window.addEventListener("resize", () => {
+    if (gameArea) {
+      let newMax = gameArea.clientWidth - 58;
+      maxLeft = newMax;
+      if (gameRunning) {
+        playerX = Math.min(maxLeft, playerX);
+        player.style.left = playerX + "px";
+      } else {
+        playerX = (gameArea.clientWidth - 58) / 2;
+        player.style.left = playerX + "px";
+      }
+    }
+  });
+  
+  console.log("Game ready! Click START RACE to play. Your car is RED with glowing lights!");
+})();
+</script>
+</body>
+</html>
